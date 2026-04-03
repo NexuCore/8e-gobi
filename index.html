@@ -1,0 +1,898 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Gobi-Wüste</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #06090F; font-family: 'Crimson Pro', Georgia, serif; color: #F5ECD7; }
+:root { --sand: #D4A96A; --dune: #C4894A; --gold: #E8C87A; --bone: #F5ECD7; --sky: #0E1830; --dim: rgba(245,236,215,0.65); }
+
+#bar { position: fixed; top: 0; left: 0; height: 3px; z-index: 200; background: linear-gradient(90deg, #8B3E1F, #E8C87A); transition: width .5s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+#deck { position: fixed; inset: 0; }
+.slide { position: absolute; inset: 0; display: none; overflow: hidden; }
+.slide.active { display: flex; flex-direction: column; }
+
+#nav { position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .9rem; z-index: 300; background: rgba(6,9,15,0.85); border: 1px solid rgba(232,200,122,0.18); border-radius: 99px; padding: .45rem 1.1rem; backdrop-filter: blur(16px); }
+.nbtn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(232,200,122,0.3); background: none; color: var(--gold); cursor: pointer; font-size: .95rem; display: flex; align-items: center; justify-content: center; transition: background .2s; flex-shrink: 0; }
+.nbtn:hover { background: rgba(232,200,122,0.15); }
+.nbtn:disabled { opacity: .3; cursor: default; }
+.dots { display: flex; gap: .4rem; align-items: center; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(232,200,122,0.25); cursor: pointer; transition: background .25s, transform .25s; flex-shrink: 0; }
+.dot.on { background: var(--gold); transform: scale(1.35); }
+#ctr { font-size: .72rem; color: rgba(107,142,176,0.9); letter-spacing: .1em; flex-shrink: 0; min-width: 38px; text-align: center; }
+#hint { position: fixed; top: .9rem; right: 1.1rem; z-index: 200; font-size: .65rem; color: rgba(232,200,122,0.3); letter-spacing: .1em; display: flex; gap: .3rem; align-items: center; }
+.kk { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1px solid rgba(232,200,122,0.2); border-radius: 3px; font-size: .58rem; }
+
+.lbl { font-size: .65rem; letter-spacing: .28em; text-transform: uppercase; color: var(--dune); }
+.h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.7rem,3.2vw,2.8rem); font-weight: 700; color: var(--gold); line-height: 1.1; }
+.gline { width: 48px; height: 2px; border-radius: 99px; background: linear-gradient(90deg,var(--dune),var(--gold)); }
+.imgbox { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(232,200,122,0.18); box-shadow: 0 14px 50px rgba(0,0,0,.55); background: #0B1428; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.imgbox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.imgbox .cr { position: absolute; bottom: .35rem; right: .5rem; font-size: .58rem; color: rgba(255,255,255,0.32); z-index: 2; }
+.center { display: flex; justify-content: center; align-items: center; flex: 1; padding: 4.5rem 1.5rem 5rem; }
+
+/* S1 */
+#s1 { background: linear-gradient(170deg,#06090F 0%,#0E1830 35%,#3A2010 70%,#1A0E06 100%); justify-content:center; align-items:center; }
+#s1 canvas { position:absolute; inset:0; pointer-events:none; }
+.dsvg { position:absolute; bottom:0; width:100%; pointer-events:none; }
+.hero-inner { position:relative; z-index:2; padding:1rem 2rem 6.5rem; max-width:760px; text-align:center; }
+.hero-super { font-size:.7rem; letter-spacing:.34em; text-transform:uppercase; color:var(--gold); margin-bottom:1.1rem; }
+.hero-title { font-family:'Playfair Display',serif; font-size:clamp(3.2rem,10vw,7.5rem); font-weight:900; line-height:.9; color:var(--bone); text-shadow:0 4px 50px rgba(0,0,0,.7); }
+.hero-title em { color:var(--gold); font-style:italic; display:block; }
+.hero-sub { margin-top:1.3rem; font-size:clamp(.9rem,1.5vw,1.15rem); font-weight:300; color:rgba(107,142,176,.9); max-width:460px; margin-left:auto; margin-right:auto; line-height:1.55; }
+.hero-stats { display:flex; gap:1.6rem; justify-content:center; margin-top:1.8rem; flex-wrap:wrap; }
+.hs .v { font-family:'Playfair Display',serif; font-size:clamp(1.2rem,2.2vw,1.7rem); color:var(--gold); }
+.hs .k { font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(245,236,215,.38); margin-top:.1rem; }
+.hdiv { width:1px; background:rgba(232,200,122,.2); align-self:stretch; }
+.presenters { margin-top: 2rem; }
+.pres-label { font-size: .62rem; letter-spacing: .28em; text-transform: uppercase; color: rgba(232,200,122,.38); margin-bottom: .55rem; }
+.pres-names { display: flex; gap: .6rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+.pname { font-family:'Playfair Display',serif; font-size:clamp(.9rem,1.5vw,1.15rem); color:var(--bone); padding:.28rem .85rem; border:1px solid rgba(232,200,122,.22); border-radius:99px; background:rgba(232,200,122,.06); letter-spacing:.05em; transition:border-color .3s,background .3s; }
+.pname:hover { border-color:rgba(232,200,122,.5); background:rgba(232,200,122,.12); }
+.pdot { color:rgba(232,200,122,.3); font-size:1rem; }
+
+/* S2 */
+#s2 { background:linear-gradient(145deg,#0B1224,#152040 100%); }
+.s2-wrap { display:grid; grid-template-columns:1fr 1fr; gap:2rem; width:min(1060px,90vw); align-items:center; }
+.frow { display:flex; gap:.8rem; align-items:flex-start; padding:.8rem 1rem; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(212,169,106,.14); margin-bottom:.65rem; }
+.frow svg { flex-shrink:0; margin-top:2px; }
+.frow h4 { font-family:'Playfair Display',serif; color:var(--gold); font-size:.9rem; margin-bottom:.12rem; }
+.frow p { font-size:.82rem; color:var(--dim); line-height:1.45; }
+
+/* S3 */
+#s3 { background:linear-gradient(145deg,#06090F,#0E1830 55%,#1A0A00 100%); }
+.s3-wrap { display:grid; grid-template-columns:1fr 1fr; gap:2rem; width:min(1060px,90vw); align-items:center; }
+.cbadge { display:flex; align-items:center; gap:.8rem; padding:.55rem .9rem; border-radius:9px; background:rgba(255,255,255,.04); border:1px solid rgba(212,169,106,.14); margin-bottom:.5rem; }
+.cbadge .v { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--gold); min-width:68px; }
+.cbadge p { font-size:.8rem; color:var(--dim); }
+.trow { display:flex; align-items:center; gap:.55rem; margin-bottom:.35rem; }
+.tmon { width:26px; font-size:.67rem; color:rgba(107,142,176,.8); flex-shrink:0; }
+.tbar-outer { flex:1; height:7px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; }
+.tbar { height:100%; border-radius:99px; width:0; transition:width 1s cubic-bezier(.22,1,.36,1); }
+.tbar.hot { background:linear-gradient(90deg,#8B3E1F,#E8C87A); }
+.tbar.cold { background:linear-gradient(90deg,#1E3A8A,#6B8EB0); }
+.tval { width:36px; text-align:right; font-size:.68rem; color:var(--gold); font-family:'Playfair Display',serif; flex-shrink:0; }
+
+/* S4 */
+#s4 { background:linear-gradient(145deg,#100C06,#1C1408 50%,#0E1830 100%); }
+.s4-wrap { width:min(1060px,90vw); }
+.s4-head { text-align:center; margin-bottom:1rem; }
+.ag { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.acard { border-radius:13px; overflow:hidden; position:relative; aspect-ratio:3/4; box-shadow:0 10px 30px rgba(0,0,0,.5); transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s; background:#1A1408; }
+.acard:hover { transform:translateY(-7px) scale(1.02); box-shadow:0 20px 50px rgba(0,0,0,.7); }
+.acard img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .5s; display:block; }
+.acard:hover img { transform:scale(1.06); }
+.aover { position:absolute; inset:0; background:linear-gradient(to top,rgba(6,9,15,.93) 0%,rgba(6,9,15,.2) 55%,transparent 100%); }
+.ainfo { position:absolute; bottom:0; left:0; right:0; padding:.9rem; }
+.acard h3 { font-family:'Playfair Display',serif; font-size:.9rem; color:var(--gold); margin-bottom:.2rem; }
+.acard p { font-size:.72rem; color:var(--dim); line-height:1.4; }
+
+/* S5 */
+#s5 { background:linear-gradient(145deg,#060E06,#0E1A0E 50%,#0E1830 100%); }
+.s5-wrap { width:min(1060px,90vw); }
+.s5-head { text-align:center; margin-bottom:1.1rem; }
+.pgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.pcard { border-radius:13px; overflow:hidden; position:relative; border:1px solid rgba(100,180,100,.18); background:#060E06; box-shadow:0 10px 30px rgba(0,0,0,.45); transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s; display:flex; flex-direction:column; }
+.pcard:hover { transform:translateY(-7px) scale(1.02); box-shadow:0 20px 50px rgba(0,0,0,.65); border-color:rgba(100,180,100,.42); }
+.pcard-img { position:relative; aspect-ratio:4/3; overflow:hidden; flex-shrink:0; }
+.pcard-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; }
+.pcard:hover .pcard-img img { transform:scale(1.07); }
+.pcard-img .pover { position:absolute; inset:0; background:linear-gradient(to bottom,transparent 50%,rgba(6,14,6,.85) 100%); }
+.pcard-body { padding:.85rem; flex:1; }
+.pcard-num { font-family:'Playfair Display',serif; font-size:1.1rem; color:rgba(100,180,100,.28); line-height:1; margin-bottom:.25rem; }
+.pcard h4 { font-family:'Playfair Display',serif; color:#8BCF8B; font-size:.88rem; margin-bottom:.2rem; }
+.pcard h4 em { color:rgba(139,207,139,.42); font-size:.78em; display:block; font-style:italic; margin-top:.08rem; }
+.pcard p { font-size:.74rem; color:var(--dim); line-height:1.45; }
+
+/* S6 */
+#s6 { background:linear-gradient(145deg,#140404,#200808 50%,#0E1830 100%); }
+.s6-wrap { display:grid; grid-template-columns:1fr 1fr; gap:2rem; width:min(1060px,90vw); align-items:center; }
+.tcard { padding:.9rem 1.1rem; border-radius:10px; background:rgba(255,255,255,.04); margin-bottom:.65rem; }
+.tcard.r { border:1px solid rgba(200,100,100,.3); }
+.tcard.a { border:1px solid rgba(232,200,122,.25); }
+.tcard.g { border:1px solid rgba(100,200,100,.25); }
+.tcard h4 { font-family:'Playfair Display',serif; font-size:.95rem; margin-bottom:.25rem; }
+.tcard.r h4 { color:#E08080; } .tcard.a h4 { color:var(--gold); } .tcard.g h4 { color:#80E080; }
+.tcard p { font-size:.8rem; color:var(--dim); line-height:1.5; }
+
+/* S7 */
+#s7 { background:linear-gradient(145deg,#0A0E18,#0E1830 100%); }
+.s7-wrap { width:min(960px,90vw); text-align:center; }
+.fgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.3rem; }
+.fbox { border-radius:13px; padding:1.4rem 1rem; background:rgba(255,255,255,.04); border:1px solid rgba(212,169,106,.18); text-align:center; transition:transform .3s,border-color .3s; }
+.fbox:hover { transform:translateY(-5px); border-color:rgba(232,200,122,.45); }
+.fbox .big { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3vw,2.4rem); color:var(--gold); }
+.fbox .desc { font-size:.78rem; color:var(--dim); margin-top:.3rem; line-height:1.5; }
+
+/* S-GRUNDBEGRIFFE */
+#s-begriffe { background:linear-gradient(145deg,#0C0E1A,#151830 60%,#1A1408 100%); }
+.begriffe-wrap { width:min(1060px,90vw); }
+.begriffe-head { text-align:center; margin-bottom:1.2rem; }
+.bgg { display:grid; grid-template-columns:repeat(3,1fr); gap:.85rem; }
+.bgcard { border-radius:12px; padding:1.1rem; background:rgba(255,255,255,.04); border:1px solid rgba(212,169,106,.16); transition:transform .3s,border-color .3s; }
+.bgcard:hover { transform:translateY(-4px); border-color:rgba(232,200,122,.4); }
+.bgcard .bicon { font-size:1.5rem; margin-bottom:.35rem; }
+.bgcard h4 { font-family:'Playfair Display',serif; color:var(--gold); font-size:.92rem; margin-bottom:.28rem; }
+.bgcard p { font-size:.77rem; color:var(--dim); line-height:1.5; }
+.bgcard .btag { display:inline-block; margin-top:.45rem; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; padding:.18rem .55rem; border-radius:99px; background:rgba(232,200,122,.09); color:rgba(232,200,122,.6); border:1px solid rgba(232,200,122,.18); }
+
+/* S-NAHRUNG */
+#s-nahrung { background:linear-gradient(145deg,#060E0E,#0E1C1A 55%,#0A0E18 100%); }
+.nahrung-wrap { width:min(1060px,90vw); }
+.nahrung-head { text-align:center; margin-bottom:1.1rem; }
+.nahrung-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start; }
+.kette-box { background:rgba(255,255,255,.04); border:1px solid rgba(100,200,180,.18); border-radius:13px; padding:1.1rem 1.3rem; }
+.kette-box h4 { font-family:'Playfair Display',serif; color:#6BE0CC; font-size:.92rem; margin-bottom:.8rem; }
+.kette-chain { display:flex; flex-direction:column; gap:.3rem; }
+.kstep { display:flex; align-items:center; gap:.65rem; padding:.38rem .6rem; border-radius:8px; background:rgba(107,224,204,.05); border:1px solid rgba(107,224,204,.1); }
+.kstep-icon { width:32px; height:32px; border-radius:50%; background:rgba(107,224,204,.1); border:1px solid rgba(107,224,204,.25); display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0; }
+.kstep-txt h5 { font-family:'Playfair Display',serif; font-size:.78rem; color:var(--bone); }
+.kstep-txt .ktag { font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(107,224,204,.5); display:block; margin-bottom:.06rem; }
+.kstep-txt p { font-size:.67rem; color:var(--dim); }
+.karrow { text-align:center; color:rgba(107,224,204,.3); font-size:.8rem; line-height:1; padding:.05rem 0 .05rem 16px; }
+.right-col { display:flex; flex-direction:column; gap:1rem; }
+.netz-box { background:rgba(255,255,255,.04); border:1px solid rgba(180,140,230,.22); border-radius:13px; padding:1.1rem 1.3rem; }
+.netz-box h4 { font-family:'Playfair Display',serif; color:#B48CE6; font-size:.9rem; margin-bottom:.5rem; }
+.netz-box p { font-size:.78rem; color:var(--dim); line-height:1.5; }
+.netz-chains { margin-top:.55rem; display:flex; flex-direction:column; gap:.22rem; }
+.netz-chain-row { font-size:.7rem; color:rgba(180,140,230,.55); padding:.22rem .55rem; background:rgba(180,140,230,.06); border-radius:6px; border-left:2px solid rgba(180,140,230,.25); }
+.energie-box { background:rgba(255,255,255,.04); border:1px solid rgba(232,200,122,.22); border-radius:13px; padding:1.1rem 1.3rem; }
+.energie-box h4 { font-family:'Playfair Display',serif; color:var(--gold); font-size:.9rem; margin-bottom:.35rem; }
+.energie-box .sub { font-size:.75rem; color:var(--dim); margin-bottom:.7rem; line-height:1.45; }
+.ebar-row { display:flex; align-items:center; gap:.6rem; margin-bottom:.42rem; }
+.ebar-lbl { font-size:.66rem; color:var(--dim); width:88px; flex-shrink:0; }
+.ebar-outer { flex:1; height:9px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; }
+.ebar-fill { height:100%; border-radius:99px; width:0; transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+.ebar-val { font-size:.7rem; color:var(--gold); font-family:'Playfair Display',serif; width:34px; text-align:right; flex-shrink:0; }
+
+/* S-GLEICHGEWICHT */
+#s-gleich { background:linear-gradient(145deg,#060E0A,#0E1810 55%,#0E1830 100%); }
+.gleich-wrap { display:grid; grid-template-columns:1fr 1fr; gap:2rem; width:min(1060px,90vw); align-items:center; }
+.gcard { padding:.9rem 1.1rem; border-radius:10px; background:rgba(255,255,255,.04); margin-bottom:.65rem; }
+.gcard.grn { border:1px solid rgba(100,200,120,.3); }
+.gcard.grn h4 { color:#80E090; }
+.gcard.ylw { border:1px solid rgba(232,200,122,.28); }
+.gcard.ylw h4 { color:var(--gold); }
+.gcard.red { border:1px solid rgba(220,100,100,.3); }
+.gcard.red h4 { color:#E08080; }
+.gcard h4 { font-family:'Playfair Display',serif; font-size:.92rem; margin-bottom:.22rem; }
+.gcard p { font-size:.78rem; color:var(--dim); line-height:1.5; }
+.gleich-right { display:flex; flex-direction:column; align-items:center; gap:.9rem; }
+.scale-visual { width:100%; max-width:360px; }
+.scale-caption { font-size:.76rem; color:var(--dim); text-align:center; line-height:1.6; max-width:300px; padding:.85rem 1rem; background:rgba(255,255,255,.03); border-radius:10px; border:1px solid rgba(232,200,122,.1); }
+
+/* S-MENSCH */
+#s-mensch { background:linear-gradient(145deg,#0A0810,#160E1E 55%,#0A1020 100%); }
+.mensch-wrap { display:grid; grid-template-columns:1fr 1.05fr; gap:2rem; width:min(1060px,90vw); align-items:center; }
+.mensch-left { display:flex; flex-direction:column; }
+.mcard { display:flex; gap:.85rem; align-items:flex-start; padding:.75rem 1rem; border-radius:10px; background:rgba(255,255,255,.04); margin-bottom:.6rem; }
+.mcard.hot { border:1px solid rgba(230,100,80,.3); }
+.mcard.hot .mval, .mcard.hot h4 { color:#E08060; }
+.mcard.cold { border:1px solid rgba(107,142,176,.3); }
+.mcard.cold .mval, .mcard.cold h4 { color:#6B8EB0; }
+.mcard.warn { border:1px solid rgba(232,200,122,.25); }
+.mcard.warn .mval, .mcard.warn h4 { color:var(--gold); }
+.mcard.tip { border:1px solid rgba(100,200,150,.25); }
+.mcard.tip .mval, .mcard.tip h4 { color:#60C890; }
+.mval { font-family:'Playfair Display',serif; font-size:1.1rem; min-width:48px; margin-top:2px; flex-shrink:0; }
+.mcard h4 { font-family:'Playfair Display',serif; font-size:.88rem; margin-bottom:.18rem; }
+.mcard p { font-size:.76rem; color:var(--dim); line-height:1.5; }
+.mensch-img-col { display:flex; flex-direction:column; gap:.9rem; height:100%; }
+
+/* S-MIKRO */
+#s-mikro { background: radial-gradient(ellipse at 20% 50%, #050A14 0%, #060E08 45%, #05090A 100%); overflow:hidden; }
+#s-mikro::before { content:''; position:absolute; inset:0; background: radial-gradient(circle at 70% 30%, rgba(100,220,180,.045) 0%, transparent 55%), radial-gradient(circle at 20% 70%, rgba(80,140,220,.04) 0%, transparent 50%); pointer-events:none; }
+.mikro-wrap { width:min(1060px,90vw); position:relative; z-index:1; }
+.mikro-head { text-align:center; margin-bottom:1.1rem; }
+.mikro-head .lbl { color:#6BE0CC; letter-spacing:.28em; }
+.mikro-head .h2 { color:#6BE0CC; }
+.mikro-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.mkcard { border-radius:14px; overflow:hidden; background:rgba(0,0,0,.38); border:1px solid rgba(100,220,180,.15); transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s; position:relative; }
+.mkcard:hover { transform:translateY(-8px) scale(1.02); border-color:rgba(100,220,180,.45); box-shadow:0 20px 50px rgba(100,220,180,.1); }
+.mkcard-img { position:relative; aspect-ratio:16/9; overflow:hidden; }
+.mkcard-img img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; filter:saturate(1.2) brightness(.9); }
+.mkcard:hover .mkcard-img img { transform:scale(1.06); }
+.mkcard-img::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(5,10,8,.9) 100%); }
+.mkcard-body { padding:.9rem 1rem; }
+.mkcard-body h4 { font-family:'Playfair Display',serif; color:#6BE0CC; font-size:.9rem; margin-bottom:.25rem; }
+.mkcard-body .mkrole { font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color:rgba(107,224,204,.4); margin-bottom:.3rem; }
+.mkcard-body p { font-size:.74rem; color:var(--dim); line-height:1.5; }
+.mkcard-glow { position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, rgba(107,224,204,.5), transparent); }
+
+/* S-BEWERTUNG */
+#s-bewertung { background:linear-gradient(145deg,#0E0A14,#1A1228 60%,#0E1830 100%); }
+.bewertung-wrap { width:min(960px,90vw); }
+.bewertung-head { text-align:center; margin-bottom:1.2rem; }
+.bew-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+.bcard { border-radius:12px; padding:1.1rem 1.3rem; background:rgba(255,255,255,.04); }
+.bcard.pur { border:1px solid rgba(180,140,230,.28); }
+.bcard.pur h4 { color:#B48CE6; }
+.bcard.teal { border:1px solid rgba(100,210,200,.25); }
+.bcard.teal h4 { color:#6BE0CC; }
+.bcard.gold { border:1px solid rgba(232,200,122,.28); }
+.bcard.gold h4 { color:var(--gold); }
+.bcard.rose { border:1px solid rgba(230,140,160,.28); }
+.bcard.rose h4 { color:#E68CA0; }
+.bcard h4 { font-family:'Playfair Display',serif; font-size:.92rem; margin-bottom:.35rem; }
+.bcard p { font-size:.79rem; color:var(--dim); line-height:1.55; }
+.bcard .bquote { font-style:italic; font-size:.82rem; color:rgba(245,236,215,.45); border-left:2px solid rgba(180,140,230,.3); padding-left:.7rem; margin-top:.5rem; }
+
+/* S8 */
+#s8 { background:linear-gradient(170deg,#06090F,#0E1830 40%,#2A1A0A 80%,#06090F 100%); justify-content:center; align-items:center; }
+#s8 canvas { position:absolute; inset:0; pointer-events:none; }
+.end-inner { position:relative; z-index:2; padding:1rem 2rem 5.5rem; max-width:720px; text-align:center; }
+.quellen-section { margin-top:1.3rem; padding:1rem 1.3rem; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(232,200,122,.16); text-align:left; }
+.quellen-title { font-size:.6rem; letter-spacing:.26em; text-transform:uppercase; color:var(--dune); margin-bottom:.7rem; }
+.quellen-list { display:grid; grid-template-columns:1fr 1fr; gap:.25rem .8rem; }
+.quellen-list li { font-size:.72rem; color:rgba(245,236,215,.5); list-style:none; padding-left:.8rem; position:relative; line-height:1.45; }
+.quellen-list li::before { content:'·'; position:absolute; left:0; color:rgba(232,200,122,.4); }
+
+/* ANIMATIONS */
+@keyframes guySlide   { from{transform:translateX(300px);}    to{transform:none;} }
+@keyframes bubblePop  { from{opacity:0;}                      to{opacity:1;} }
+@keyframes starDrift  { from{opacity:0;transform:translateY(-30px) scale(.95);}  to{opacity:1;transform:none;} }
+@keyframes mapSlide   { from{opacity:0;transform:translateX(-50px) rotate(-2deg);} to{opacity:1;transform:none;} }
+@keyframes textSlide  { from{opacity:0;transform:translateX(40px);}               to{opacity:1;transform:none;} }
+@keyframes tempRise   { from{opacity:0;transform:scaleY(.4) translateY(20px);}    to{opacity:1;transform:none;} }
+@keyframes cardFlip   { from{opacity:0;transform:rotateY(-25deg) scale(.9);}      to{opacity:1;transform:none;} }
+@keyframes sprout     { from{opacity:0;transform:translateY(40px) scaleY(.7);}    to{opacity:1;transform:none;} }
+@keyframes shakeIn    { from{opacity:0;transform:translateX(-12px) rotate(-1deg);} 40%{transform:translateX(6px);} to{opacity:1;transform:none;} }
+@keyframes popBounce  { from{opacity:0;transform:scale(.7);} 70%{transform:scale(1.05);} to{opacity:1;transform:scale(1);} }
+@keyframes spinIn     { from{opacity:0;transform:rotate(-8deg) scale(.88);}       to{opacity:1;transform:none;} }
+@keyframes chainDrop  { from{opacity:0;transform:translateY(-25px);}              to{opacity:1;transform:none;} }
+@keyframes tipLeft    { from{opacity:0;transform:translateX(-35px) rotate(3deg);} to{opacity:1;transform:none;} }
+@keyframes tipRight   { from{opacity:0;transform:translateX(35px) rotate(-3deg);} to{opacity:1;transform:none;} }
+@keyframes reflectFade{ from{opacity:0;transform:translateY(22px) scale(.97);}    to{opacity:1;transform:none;} }
+@keyframes glowPulse  { from{opacity:0;transform:translateY(20px);filter:blur(4px);} to{opacity:1;transform:none;filter:none;} }
+@keyframes bodyPulse  { from{opacity:0;transform:scale(.9) translateY(15px);}     to{opacity:1;transform:none;} }
+@keyframes microFloat { from{opacity:0;transform:translateY(28px) scale(.86);}    to{opacity:1;transform:none;} }
+@keyframes fadeUp     { from{opacity:0;transform:translateY(26px);}               to{opacity:1;transform:none;} }
+@keyframes fadeLeft   { from{opacity:0;transform:translateX(-36px);}              to{opacity:1;transform:none;} }
+@keyframes fadeRght   { from{opacity:0;transform:translateX(36px);}               to{opacity:1;transform:none;} }
+@keyframes scaleFd    { from{opacity:0;transform:scale(.94);}                     to{opacity:1;transform:none;} }
+
+.au{animation:fadeUp .75s cubic-bezier(.22,1,.36,1) both;} .al{animation:fadeLeft .75s cubic-bezier(.22,1,.36,1) both;} .ar{animation:fadeRght .75s cubic-bezier(.22,1,.36,1) both;} .as{animation:scaleFd .65s cubic-bezier(.22,1,.36,1) both;}
+.d1{animation-delay:.08s;}.d2{animation-delay:.16s;}.d3{animation-delay:.24s;}.d4{animation-delay:.32s;}.d5{animation-delay:.40s;}.d6{animation-delay:.48s;}.d7{animation-delay:.56s;}.d8{animation-delay:.64s;}
+
+#s1 .hero-inner>*{animation:starDrift .85s cubic-bezier(.22,1,.36,1) both;}
+#s1 .hero-super{animation-delay:.05s;}#s1 .hero-title{animation-delay:.18s;}#s1 .hero-sub{animation-delay:.3s;}#s1 .hero-stats{animation-delay:.42s;}#s1 .presenters{animation-delay:.54s;}
+
+#s2 .al{animation:mapSlide .7s cubic-bezier(.22,1,.36,1) both .08s;}#s2 .ar{animation:textSlide .7s cubic-bezier(.22,1,.36,1) both .18s;}
+#s2 .frow.d1{animation:textSlide .6s cubic-bezier(.22,1,.36,1) both .28s;}#s2 .frow.d2{animation:textSlide .6s cubic-bezier(.22,1,.36,1) both .36s;}#s2 .frow.d3{animation:textSlide .6s cubic-bezier(.22,1,.36,1) both .44s;}#s2 .frow.d4{animation:textSlide .6s cubic-bezier(.22,1,.36,1) both .52s;}
+
+#s3 .al{animation:textSlide .65s cubic-bezier(.22,1,.36,1) both .05s;}#s3 .ar{animation:mapSlide .7s cubic-bezier(.22,1,.36,1) both .1s;}
+#s3 .cbadge{animation:tempRise .55s cubic-bezier(.22,1,.36,1) both;}#s3 .cbadge:nth-child(1){animation-delay:.15s;}#s3 .cbadge:nth-child(2){animation-delay:.25s;}#s3 .cbadge:nth-child(3){animation-delay:.35s;}
+
+#s4 .s4-head{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;}#s4 .acard.d2{animation:cardFlip .65s cubic-bezier(.22,1,.36,1) both .12s;}#s4 .acard.d3{animation:cardFlip .65s cubic-bezier(.22,1,.36,1) both .22s;}#s4 .acard.d4{animation:cardFlip .65s cubic-bezier(.22,1,.36,1) both .32s;}#s4 .acard.d5{animation:cardFlip .65s cubic-bezier(.22,1,.36,1) both .42s;}
+
+#s5 .s5-head{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;}#s5 .pcard.d2{animation:sprout .7s cubic-bezier(.22,1,.36,1) both .12s;}#s5 .pcard.d3{animation:sprout .7s cubic-bezier(.22,1,.36,1) both .22s;}#s5 .pcard.d4{animation:sprout .7s cubic-bezier(.22,1,.36,1) both .32s;}#s5 .pcard.d5{animation:sprout .7s cubic-bezier(.22,1,.36,1) both .42s;}
+
+#s-begriffe .begriffe-head{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;}#s-begriffe .bgcard.d1{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .1s;}#s-begriffe .bgcard.d2{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .18s;}#s-begriffe .bgcard.d3{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .26s;}#s-begriffe .bgcard.d4{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .34s;}#s-begriffe .bgcard.d5{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .42s;}#s-begriffe .bgcard.d6{animation:spinIn .6s cubic-bezier(.22,1,.36,1) both .50s;}
+
+#s-nahrung .nahrung-head{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;}
+#s-nahrung .kette-box{animation:mapSlide .7s cubic-bezier(.22,1,.36,1) both .1s;}
+#s-nahrung .right-col{animation:textSlide .7s cubic-bezier(.22,1,.36,1) both .18s;}
+#s-nahrung .ks1{animation:chainDrop .5s cubic-bezier(.22,1,.36,1) both .30s;}
+#s-nahrung .ks2{animation:chainDrop .5s cubic-bezier(.22,1,.36,1) both .42s;}
+#s-nahrung .ks3{animation:chainDrop .5s cubic-bezier(.22,1,.36,1) both .54s;}
+#s-nahrung .ks4{animation:chainDrop .5s cubic-bezier(.22,1,.36,1) both .66s;}
+#s-nahrung .ks5{animation:chainDrop .5s cubic-bezier(.22,1,.36,1) both .78s;}
+
+#s-gleich .gleich-wrap>:first-child{animation:tipLeft .7s cubic-bezier(.22,1,.36,1) both .08s;}#s-gleich .gleich-wrap>:last-child{animation:tipRight .7s cubic-bezier(.22,1,.36,1) both .08s;}
+#s-gleich .gcard.d1{animation:tipLeft .55s cubic-bezier(.22,1,.36,1) both .22s;}#s-gleich .gcard.d2{animation:tipLeft .55s cubic-bezier(.22,1,.36,1) both .32s;}#s-gleich .gcard.d3{animation:tipLeft .55s cubic-bezier(.22,1,.36,1) both .42s;}
+
+#s6 .al{animation:mapSlide .65s cubic-bezier(.22,1,.36,1) both .08s;}#s6 .ar{animation:textSlide .65s cubic-bezier(.22,1,.36,1) both .12s;}
+#s6 .tcard.d1{animation:shakeIn .6s cubic-bezier(.22,1,.36,1) both .22s;}#s6 .tcard.d2{animation:shakeIn .6s cubic-bezier(.22,1,.36,1) both .32s;}#s6 .tcard.d3{animation:shakeIn .6s cubic-bezier(.22,1,.36,1) both .42s;}#s6 .tcard.d4{animation:shakeIn .6s cubic-bezier(.22,1,.36,1) both .52s;}
+
+#s7 .au{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both .05s;}#s7 .fbox.d2{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .15s;}#s7 .fbox.d3{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .23s;}#s7 .fbox.d4{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .31s;}#s7 .fbox.d5{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .39s;}#s7 .fbox.d6{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .47s;}#s7 .fbox.d7{animation:popBounce .6s cubic-bezier(.22,1,.36,1) both .55s;}
+
+#s-mensch .mensch-wrap>:first-child{animation:mapSlide .7s cubic-bezier(.22,1,.36,1) both .08s;}
+#s-mensch .mensch-wrap>:last-child{animation:textSlide .7s cubic-bezier(.22,1,.36,1) both .12s;}
+#s-mensch .mc1{animation:bodyPulse .6s cubic-bezier(.22,1,.36,1) both .15s;}
+#s-mensch .mc2{animation:bodyPulse .6s cubic-bezier(.22,1,.36,1) both .30s;}
+#s-mensch .mc3{animation:bodyPulse .6s cubic-bezier(.22,1,.36,1) both .45s;}
+#s-mensch .mc4{animation:bodyPulse .6s cubic-bezier(.22,1,.36,1) both .60s;}
+
+#s-mikro .mikro-head{animation:starDrift .7s cubic-bezier(.22,1,.36,1) both;}
+#s-mikro .mkcard:nth-child(1){animation:microFloat .75s cubic-bezier(.22,1,.36,1) both .12s;}
+#s-mikro .mkcard:nth-child(2){animation:microFloat .75s cubic-bezier(.22,1,.36,1) both .24s;}
+#s-mikro .mkcard:nth-child(3){animation:microFloat .75s cubic-bezier(.22,1,.36,1) both .36s;}
+
+#s-bewertung .bewertung-head{animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;}#s-bewertung .bcard:nth-child(1){animation:reflectFade .65s cubic-bezier(.22,1,.36,1) both .12s;}#s-bewertung .bcard:nth-child(2){animation:reflectFade .65s cubic-bezier(.22,1,.36,1) both .22s;}#s-bewertung .bcard:nth-child(3){animation:reflectFade .65s cubic-bezier(.22,1,.36,1) both .32s;}#s-bewertung .bcard:nth-child(4){animation:reflectFade .65s cubic-bezier(.22,1,.36,1) both .42s;}
+
+#s8 .end-inner>*{animation:glowPulse .8s cubic-bezier(.22,1,.36,1) both;}#s8 .lbl{animation-delay:.08s;}#s8 .hero-title{animation-delay:.2s;}#s8 .hero-sub{animation-delay:.32s;}#s8 .presenters{animation-delay:.44s;}#s8 .quellen-section{animation-delay:.58s;}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="hint"><span class="kk">←</span><span class="kk">→</span> navigieren</div>
+<div id="deck">
+
+<!-- S1 HERO -->
+<div class="slide active" id="s1">
+  <canvas id="sc1"></canvas>
+  <svg class="dsvg" viewBox="0 0 1440 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,170 L0,110 Q160,45 360,105 Q520,160 700,85 Q880,10 1080,75 Q1260,130 1440,58 L1440,170Z" fill="#2A1A0A" opacity=".85"/>
+    <path d="M0,170 L0,148 Q220,100 460,136 Q660,165 880,126 Q1080,90 1300,136 L1440,150 L1440,170Z" fill="#1A0E06"/>
+  </svg>
+  <div class="hero-inner">
+    <p class="hero-super">Biologie · Ökosysteme der Erde</p>
+    <h1 class="hero-title">Die <em>Gobi</em></h1>
+    <p class="hero-sub">Die größte Wüste Asiens. Eisige Winter, glühende Sommer, und eine Landschaft die einen sprachlos macht.</p>
+    <div class="hero-stats">
+      <div class="hs"><div class="v">1,3 Mio.</div><div class="k">km² Fläche</div></div>
+      <div class="hdiv"></div>
+      <div class="hs"><div class="v">-40 / +45</div><div class="k">°C Temperatur</div></div>
+      <div class="hdiv"></div>
+      <div class="hs"><div class="v">194 mm</div><div class="k">Jahresniederschlag</div></div>
+    </div>
+    <div class="presenters">
+      <div class="pres-label">Präsentiert von</div>
+      <div class="pres-names">
+        <span class="pname">Aron</span><span class="pdot">·</span><span class="pname">Furkan</span><span class="pdot">·</span><span class="pname">Abdul</span><span class="pdot">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S2 GEOGRAFIE -->
+<div class="slide" id="s2">
+  <div class="center">
+    <div class="s2-wrap">
+      <div class="al">
+        <div class="imgbox" style="aspect-ratio:4/3;">
+          <img src="https://cdn.britannica.com/66/966-050-9E9DF559/Gobi-desert-locator-map-Asia.jpg" alt="Gobi Karte">
+          <div class="cr">Wikimedia Commons</div>
+        </div>
+      </div>
+      <div class="ar">
+        <p class="lbl" style="margin-bottom:.5rem;">Geografie &amp; Lage</p>
+        <h2 class="h2" style="margin-bottom:1rem;">Wo liegt<br>die Gobi?</h2>
+        <div class="frow d1 au"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#E8C87A" stroke-width="1.2"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18" stroke="#E8C87A" stroke-width="1.2" stroke-linecap="round"/></svg><div><h4>Lage</h4><p>Sie liegt zwischen dem Süden der Mongolei und dem Norden Chinas, auf einem Hochplateau zwischen 900 und 1500 Metern Höhe.</p></div></div>
+        <div class="frow d2 au"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="15" height="15" rx="2" stroke="#E8C87A" stroke-width="1.2"/><path d="M2.5 8h15M2.5 12h15M8 2.5v15M12 2.5v15" stroke="#C4894A" stroke-width=".7" stroke-dasharray="2 2"/></svg><div><h4>Ausdehnung</h4><p>Mit etwa 1,3 Millionen km² ist sie ungefähr fünfmal so groß wie Deutschland und damit die fünftgrößte Wüste der Welt.</p></div></div>
+        <div class="frow d3 au"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 16Q6 9 10 12Q14 15 17 7" stroke="#6B8EB0" stroke-width="1.3" stroke-linecap="round"/><circle cx="3" cy="16" r="1.3" fill="#6B8EB0"/><circle cx="17" cy="7" r="1.3" fill="#E8C87A"/></svg><div><h4>Entstehung: Regenschatten</h4><p>Der Himalaya blockiert feuchte Monsunwinde aus dem Indischen Ozean. Deshalb kommt in der Gobi kaum Regen an.</p></div></div>
+        <div class="frow d4 au"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 15L7 8l4 4 4-6 2 4" stroke="#D4A96A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h4>Kein Sandmeer!</h4><p>Über 90 Prozent der Fläche bestehen aus Fels und Kies. Nur etwa 5 Prozent sind wirklich Sanddünen.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 KLIMA -->
+<div class="slide" id="s3">
+  <div class="center">
+    <div class="s3-wrap">
+      <div class="al">
+        <p class="lbl" style="margin-bottom:.5rem;">Klimadaten</p>
+        <h2 class="h2" style="margin-bottom:.7rem;">Extremes<br>Klima</h2>
+        <div class="gline" style="margin-bottom:.9rem;"></div>
+        <div class="cbadge"><div class="v">+45°C</div><p>So heiß wird es im Sommer</p></div>
+        <div class="cbadge"><div class="v" style="color:#6B8EB0;">-40°C</div><p>So kalt wird es im Winter</p></div>
+        <div class="cbadge"><div class="v">194 mm</div><p>Regen pro Jahr im Durchschnitt</p></div>
+        <div id="tempChart" style="margin-top:.9rem;"></div>
+      </div>
+      <div class="ar">
+        <div class="imgbox" style="aspect-ratio:4/3;">
+          <img src="https://cdn.britannica.com/25/228325-050-3F345580/Gobi-Desert.jpg" alt="Gobi Wüste" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Gobi_Desert_Panorama.JPG/640px-Gobi_Desert_Panorama.JPG'">
+          <div class="cr">Wikimedia Commons CC BY-SA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S4 TIERE -->
+<div class="slide" id="s4">
+  <div class="center">
+    <div class="s4-wrap">
+      <div class="s4-head"><p class="lbl au">Fauna</p><h2 class="h2 au d1">Tiere der Gobi</h2></div>
+      <div class="ag">
+        <div class="acard as d2"><img src="https://herz-fuer-tiere.de/wp-content/uploads/trampeltier_brodmann.jpg" alt="Trampeltier"><div class="aover"></div><div class="ainfo"><h3>Trampeltier</h3><p>Speichert Fett in seinen zwei Höckern und kann monatelang ohne Wasser überleben.</p></div></div>
+        <div class="acard as d3"><img src="https://blog.teamalpin.com/wp-content/uploads/2012/02/Schneeleo-Neu.jpg" alt="Schneeleopard"><div class="aover"></div><div class="ainfo"><h3>Schneeleopard</h3><p>Lebt an den Gebirgsrändern der Gobi und ist stark vom Aussterben bedroht.</p></div></div>
+        <div class="acard as d4"><img src="https://preview.redd.it/the-story-of-the-euthanized-przewalskis-horse-wolfgang-v0-g03lqf9kt11e1.jpg?width=1024&format=pjpg&auto=webp&s=f14900965c74934fb52b5f2edd9e0e788a5f771a" alt="Przewalski-Pferd"><div class="aover"></div><div class="ainfo"><h3>Przewalski-Pferd</h3><p>Das letzte echte Wildpferd der Welt. In der Mongolei wurde es erfolgreich wieder angesiedelt.</p></div></div>
+        <div class="acard as d5"><img src="https://www.tierwelt.ch/fileadmin/user_upload/tierwelt/artikel-bilder/2024-04/shutterstock_1898274259.jpg" alt="Saiga-Antilope"><div class="aover"></div><div class="ainfo"><h3>Saiga-Antilope</h3><p>Ihre rüsselartige Nase filtert Staub und wärmt die kalte Luft vor. Eine faszinierende Anpassung.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5 PFLANZEN -->
+<div class="slide" id="s5">
+  <div class="center">
+    <div class="s5-wrap">
+      <div class="s5-head"><p class="lbl au">Flora</p><h2 class="h2 au d1">Pflanzen der Gobi</h2></div>
+      <div class="pgrid">
+        <div class="pcard as d2"><div class="pcard-img"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f5/Saxaul-baum.JPG" alt="Saxaul-Baum" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Haloxylon_ammodendron_Kazakhstan.jpg/480px-Haloxylon_ammodendron_Kazakhstan.jpg'"><div class="pover"></div></div><div class="pcard-body"><div class="pcard-num">01</div><h4>Saxaul-Baum</h4><p>Die Wurzeln gehen bis zu 10 Meter tief. Er bindet den Sandboden und ist der wichtigste Baum der Gobi.</p></div></div>
+        <div class="pcard as d3"><div class="pcard-img"><img src="https://uni-tuebingen.de/fileadmin/Uni_Tuebingen/Allgemein/Bilder/PressemitteilungenBilder/2024/2024.07.04_Nebelpflanzen.jpg" alt="Wüstengras" onerror="this.style.background='linear-gradient(135deg,#1A2A1A,#0A180A)'"><div class="pover"></div></div><div class="pcard-body"><div class="pcard-num">02</div><h4>Wüstengras <em>Stipa gobica</em></h4><p>Bildet weite Steppen und dient Gazellen sowie Wildpferden als wichtige Nahrungsquelle.</p></div></div>
+        <div class="pcard as d4"><div class="pcard-img"><img src="https://image.geo.de/30706970/t/X_/v1/w1440/r1/-/sukkulenten-afrika-m-gr1phj.jpg" alt="Reaumuria" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Reaumuria_songarica.jpg/480px-Reaumuria_songarica.jpg'"><div class="pover"></div></div><div class="pcard-body"><div class="pcard-num">03</div><h4>Sukkulenten <em>Reaumuria</em></h4><p>Speichern Wasser in ihren Zellen und überleben so auch sehr lange Trockenphasen.</p></div></div>
+        <div class="pcard as d5"><div class="pcard-img"><img src="https://www.pflanzenforschung.de/application/files/thumbnails/detail_md_2x/4216/5122/6437/Welwitschia-mirabillis-49479_Nhelia_Pixabay.jpg" alt="Wilde Zwiebel" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Allium_ursinum_-_Keukenhof.jpg/480px-Allium_ursinum_-_Keukenhof.jpg'"><div class="pover"></div></div><div class="pcard-body"><div class="pcard-num">04</div><h4>Wilde Zwiebel <em>Allium polyrrhizum</em></h4><p>Wächst in dichten Polstern und ist eine wichtige Nahrungsquelle für Wüstennagetiere.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-MIKROORGANISMEN -->
+<div class="slide" id="s-mikro">
+  <div class="center">
+    <div class="mikro-wrap">
+      <div class="mikro-head">
+        <p class="lbl">Unsichtbares Leben</p>
+        <h2 class="h2" style="margin-top:.3rem; margin-bottom:1.1rem;">Mikroorganismen der Gobi</h2>
+      </div>
+      <div class="mikro-grid">
+        <div class="mkcard">
+          <div class="mkcard-glow"></div>
+          <div class="mkcard-img"><img src="https://media.sciencephoto.com/image/b2440066/800wm/B2440066-Cold-loving_extremophile_bacteria,_SEM.jpg" alt="Wüstenbakterien" onerror="this.style.background='linear-gradient(135deg,#061410,#0A1E18)'"></div>
+          <div class="mkcard-body">
+            <div class="mkrole">Destruent und Überlebenskünstler</div>
+            <h4>Extremophile Bakterien</h4>
+            <p>Bestimmte Bakterienstämme der Gobi können Jahrzehnte ohne Wasser überleben. Sie bilden Sporen und reaktivieren sich erst wieder, wenn Feuchtigkeit auftaucht. Sie sind zentral für den Nährstoffkreislauf im Boden.</p>
+          </div>
+        </div>
+        <div class="mkcard">
+          <div class="mkcard-glow"></div>
+          <div class="mkcard-img"><img src="https://www.kunststoff-zeitschrift.at/wp-content/uploads/2021/02/21-02-02_cyanobakterien_neu-scaled.jpg" alt="Cyanobakterien" onerror="this.style.background='linear-gradient(135deg,#061414,#0A1A20)'"></div>
+          <div class="mkcard-body">
+            <div class="mkrole">Produzent und Bodenstabilisierer</div>
+            <h4>Cyanobakterien und Bodenkrusten</h4>
+            <p>Zusammen mit Pilzen und Algen bilden Cyanobakterien dünne biologische Bodenkrusten. Diese unsichtbaren Gemeinschaften halten den Wüstenboden zusammen und verhindern Erosion. Zerstört man sie, beginnt der Sand wieder zu wandern.</p>
+          </div>
+        </div>
+        <div class="mkcard">
+          <div class="mkcard-glow"></div>
+          <div class="mkcard-img"><img src="https://img.fotocommunity.com/eine-mischung-aus-algen-und-pilzen-das-sind-flechten-faszinierend-4b1a6b9a-d84e-4a21-93f3-c26bbacc28d6.jpg?height=1080" alt="Flechten" onerror="this.style.background='linear-gradient(135deg,#0C100A,#141E0E)'"></div>
+          <div class="mkcard-body">
+            <div class="mkrole">Symbiose und Gesteinsbesiedler</div>
+            <h4>Flechten und Pilze</h4>
+            <p>Flechten sind eine Symbiose aus Pilzen und Algen. Sie besiedeln Felsen und Gestein der Gobi und setzen langsam Nährstoffe frei. Ohne sie könnte kaum eine andere Pflanze auf nacktem Fels wachsen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-GRUNDBEGRIFFE -->
+<div class="slide" id="s-begriffe">
+  <div class="center">
+    <div class="begriffe-wrap">
+      <div class="begriffe-head"><p class="lbl">Fachbegriffe</p><h2 class="h2" style="margin-top:.3rem;">Grundbegriffe des Ökosystems</h2></div>
+      <div class="bgg">
+        <div class="bgcard d1"><div class="bicon">🌍</div><h4>Ökosystem</h4><p>Ein Lebensraum mit allen darin lebenden Organismen und ihren Wechselwirkungen mit der unbelebten Umwelt. Biotop und Biozönose zusammen ergeben ein Ökosystem.</p><span class="btag">Oberbegriff</span></div>
+        <div class="bgcard d2"><div class="bicon">🏜</div><h4>Biotop</h4><p>Der Lebensraum selbst, also alles Unbelebte wie Boden, Wasser, Luft, Temperatur und Licht. In der Gobi bedeutet das Fels, Sand und extreme Temperaturen.</p><span class="btag">Abiotisch</span></div>
+        <div class="bgcard d3"><div class="bicon">🐾</div><h4>Biozönose</h4><p>Die Lebensgemeinschaft aller Organismen in einem Biotop. In der Gobi gehören dazu Kamele, Saxaul-Bäume, Wüstenmäuse und unzählige Bakterien.</p><span class="btag">Biotisch</span></div>
+        <div class="bgcard d4"><div class="bicon">☀️</div><h4>Produzenten</h4><p>Pflanzen, die durch Fotosynthese aus Sonnenenergie, Wasser und CO₂ organische Stoffe herstellen. Zum Beispiel Saxaul-Bäume und Steppengräser.</p><span class="btag">1. Trophieebene</span></div>
+        <div class="bgcard d5"><div class="bicon">🦌</div><h4>Konsumenten und Destruenten</h4><p>Konsumenten fressen Produzenten oder andere Tiere. Destruenten wie Pilze und Bakterien zersetzen tote Substanz und geben Nährstoffe wieder an den Boden zurück.</p><span class="btag">2. und 3. Ebene</span></div>
+        <div class="bgcard d6"><div class="bicon">💧</div><h4>Abiotische und Biotische Faktoren</h4><p>Abiotisch sind Temperatur, Licht, Wasser und Boden. Biotisch sind Fressfeinde, Konkurrenz und Symbiosen. Beide Seiten formen das Ökosystem gemeinsam.</p><span class="btag">Wechselwirkung</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-NAHRUNGSBEZIEHUNGEN -->
+<div class="slide" id="s-nahrung">
+  <div class="center">
+    <div class="nahrung-wrap">
+      <div class="nahrung-head"><p class="lbl">Ökologie</p><h2 class="h2" style="margin-top:.3rem;">Nahrungsbeziehungen</h2></div>
+      <div class="nahrung-grid">
+        <div class="kette-box">
+          <h4>🔗 Nahrungskette der Gobi</h4>
+          <div class="kette-chain">
+            <div class="kstep ks1"><div class="kstep-icon">🌿</div><div class="kstep-txt"><span class="ktag">Produzent</span><h5>Steppengras und Saxaul</h5><p>Nutzt Sonnenenergie zur Fotosynthese</p></div></div>
+            <div class="karrow">↓</div>
+            <div class="kstep ks2"><div class="kstep-icon">🐁</div><div class="kstep-txt"><span class="ktag">Primärkonsument</span><h5>Wüstenmaus und Gazelle</h5><p>Frisst Pflanzen direkt</p></div></div>
+            <div class="karrow">↓</div>
+            <div class="kstep ks3"><div class="kstep-icon">🦊</div><div class="kstep-txt"><span class="ktag">Sekundärkonsument</span><h5>Gobi-Fuchs und Wüstenkatze</h5><p>Jagt Kleintiere</p></div></div>
+            <div class="karrow">↓</div>
+            <div class="kstep ks4"><div class="kstep-icon">🐆</div><div class="kstep-txt"><span class="ktag">Tertiärkonsument</span><h5>Schneeleopard</h5><p>Spitzenprädator der Gobi</p></div></div>
+            <div class="karrow">↓</div>
+            <div class="kstep ks5"><div class="kstep-icon">🍄</div><div class="kstep-txt"><span class="ktag">Zersetzer</span><h5>Destruenten (Bakterien, Pilze)</h5><p>Geben Nährstoffe an den Boden zurück</p></div></div>
+          </div>
+        </div>
+        <div class="right-col">
+          <div class="netz-box">
+            <h4>🕸 Nahrungsnetz</h4>
+            <p>Im echten Ökosystem fressen Tiere viele verschiedene Beutetiere. So entsteht ein komplexes Netz statt einer einfachen Kette.</p>
+            <div class="netz-chains">
+              <div class="netz-chain-row">Trampeltiere fressen Gras und Büsche</div>
+              <div class="netz-chain-row">Gazellen fressen Gras, werden vom Fuchs gejagt, der Fuchs vom Leopard</div>
+              <div class="netz-chain-row">Alle Lebewesen werden nach dem Tod von Destruenten zersetzt und an den Boden zurückgegeben</div>
+            </div>
+          </div>
+          <div class="energie-box">
+            <h4>⚡ Energiefluss</h4>
+            <p class="sub">Von jeder Stufe kommen nur etwa 10 Prozent der Energie bei der nächsten an. Der Rest wird als Wärme abgegeben.</p>
+            <div class="ebar-row"><span class="ebar-lbl">Produzenten</span><div class="ebar-outer"><div class="ebar-fill" data-w="100" style="background:linear-gradient(90deg,#2A6A2A,#8BCF8B);"></div></div><span class="ebar-val">100%</span></div>
+            <div class="ebar-row"><span class="ebar-lbl">Primärkons.</span><div class="ebar-outer"><div class="ebar-fill" data-w="10" style="background:linear-gradient(90deg,#1E4A8A,#6B8EB0);"></div></div><span class="ebar-val">10%</span></div>
+            <div class="ebar-row"><span class="ebar-lbl">Sekundärkons.</span><div class="ebar-outer"><div class="ebar-fill" data-w="1" style="background:linear-gradient(90deg,#8B3E1F,#E8C87A);"></div></div><span class="ebar-val">1%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-GLEICHGEWICHT -->
+<div class="slide" id="s-gleich">
+  <div class="center">
+    <div class="gleich-wrap">
+      <div>
+        <p class="lbl" style="margin-bottom:.5rem;">Ökosystem-Stabilität</p>
+        <h2 class="h2" style="margin-bottom:1rem;">Gleichgewicht<br>im Ökosystem</h2>
+        <div class="gcard grn d1">
+          <h4>⚖️ Wechselwirkungen</h4>
+          <p>Räuber und Beute regulieren sich gegenseitig. Wenn die Zahl der Gazellen steigt, wächst auch die Leopardenpopulation mit, bis sich wieder ein natürliches Gleichgewicht einstellt.</p>
+        </div>
+        <div class="gcard ylw d2">
+          <h4>🔑 Schlüsselarten</h4>
+          <p>Der Saxaul-Baum ist eine Schlüsselart. Er bindet Sand, speichert Wasser und schützt hunderte Tierarten. Würde er verschwinden, würde das gesamte Ökosystem schnell instabil werden.</p>
+        </div>
+        <div class="gcard red d3">
+          <h4>💥 Folgen von Störungen</h4>
+          <p>Überweidung lässt das Gras verschwinden. Dann verhungern Wüstenmäuse, Füchse verlassen das Gebiet, und Insekten vermehren sich unkontrolliert. Jede Störung löst eine Kettenreaktion aus.</p>
+        </div>
+      </div>
+<div class="gleich-right">
+  <div style="width:100%;display:flex;flex-direction:column;gap:.8rem;">
+    <div style="text-align:center;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(232,200,122,.5);margin-bottom:.2rem;">Stabiles Gleichgewicht</div>
+
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;">
+      <!-- Left: Produzenten -->
+      <div style="background:rgba(139,207,139,.08);border:1px solid rgba(139,207,139,.35);border-radius:12px;padding:1rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.4rem;">🌿</div>
+        <div style="font-family:'Playfair Display',serif;color:#8BCF8B;font-size:.88rem;margin-bottom:.25rem;">Produzenten</div>
+        <div style="font-size:.7rem;color:rgba(139,207,139,.6);">Saxaul · Gräser · Algen</div>
+      </div>
+      <!-- Center arrows -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.3rem;color:rgba(232,200,122,.4);font-size:.85rem;">
+        <span>⇄</span>
+        <div style="font-size:.58rem;letter-spacing:.1em;color:rgba(232,200,122,.3);text-transform:uppercase;writing-mode:vertical-lr;transform:rotate(180deg);line-height:1;">Balance</div>
+        <span>⇄</span>
+      </div>
+      <!-- Right: Konsumenten -->
+      <div style="background:rgba(107,142,176,.08);border:1px solid rgba(107,142,176,.35);border-radius:12px;padding:1rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.4rem;">🦌</div>
+        <div style="font-family:'Playfair Display',serif;color:#6B8EB0;font-size:.88rem;margin-bottom:.25rem;">Konsumenten</div>
+        <div style="font-size:.7rem;color:rgba(107,142,176,.6);">Gazelle · Fuchs · Leopard</div>
+      </div>
+    </div>
+
+    <!-- Cycle diagram -->
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(232,200,122,.14);border-radius:12px;padding:.9rem 1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;">
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:1.3rem;">☀️</div>
+          <div style="font-size:.65rem;color:rgba(232,200,122,.6);">Energie</div>
+        </div>
+        <div style="color:rgba(232,200,122,.3);font-size:.9rem;">→</div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:1.3rem;">🌱</div>
+          <div style="font-size:.65rem;color:rgba(139,207,139,.6);">Produzenten</div>
+        </div>
+        <div style="color:rgba(232,200,122,.3);font-size:.9rem;">→</div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:1.3rem;">🐾</div>
+          <div style="font-size:.65rem;color:rgba(107,142,176,.6);">Konsumenten</div>
+        </div>
+        <div style="color:rgba(232,200,122,.3);font-size:.9rem;">→</div>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:1.3rem;">🍄</div>
+          <div style="font-size:.65rem;color:rgba(180,140,230,.6);">Destruenten</div>
+        </div>
+        <div style="color:rgba(232,200,122,.3);font-size:.9rem;">↺</div>
+      </div>
+    </div>
+
+    <div style="font-size:.76rem;color:var(--dim);text-align:center;line-height:1.6;padding:.8rem 1rem;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(232,200,122,.1);">
+      Ein gesundes Ökosystem reguliert sich selbst. Sobald Klimawandel oder menschliche Eingriffe hinzukommen, kann dieses Gleichgewicht dauerhaft kippen.
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 BEDROHUNG -->
+<div class="slide" id="s6">
+  <div class="center">
+    <div class="s6-wrap">
+      <div class="al">
+        <div class="imgbox" style="aspect-ratio:4/3;"><img src="https://upload.wikimedia.org/wikipedia/commons/9/90/Sandverwehungen_Schwertmuscheln.JPG" alt="Sandverwehungen"><div class="cr">Wikimedia Commons</div></div>
+      </div>
+      <div class="ar">
+        <p class="lbl" style="margin-bottom:.5rem;">Ökologie &amp; Bedrohung</p>
+        <h2 class="h2" style="color:#E08080;margin-bottom:1rem;">Gefährdetes<br>Ökosystem</h2>
+        <div class="tcard r d1 au"><h4>🏜 Desertifikation</h4><p>Die Gobi wächst jährlich um etwa <strong style="color:#E08080;">3.600 km²</strong>. Überweidung und anhaltende Dürren sind die Hauptursachen dafür.</p></div>
+        <div class="tcard r d2 au"><h4>🌡 Klimawandel</h4><p>Steigende Temperaturen trocknen das Grasland aus. Was früher grüne Steppe war, wird heute zur Geröllwüste.</p></div>
+        <div class="tcard a d3 au"><h4>🦁 Artensterben</h4><p>Weltweit gibt es nur noch etwa 40 Gobi-Bären (<em>Mazaalai</em>). Das macht sie zu einer der seltensten Tierarten der Erde.</p></div>
+        <div class="tcard g d4 au"><h4>🌱 Schutzmaßnahmen</h4><p>China pflanzt im Rahmen der "Grünen Mauer" Millionen Saxaul-Bäume. Naturschutzgebiete sichern die letzten verbliebenen Lebensräume.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- S-FORSCHUNG -->
+<div class="slide" id="s-forschung">
+  <div class="center">
+    <div style="width:min(1060px,90vw);">
+      <div style="text-align:center;margin-bottom:1.1rem;">
+        <p class="lbl" style="animation:starDrift .6s cubic-bezier(.22,1,.36,1) both;">Forschungsfrage</p>
+        <h2 class="h2" style="margin-top:.3rem;animation:starDrift .7s cubic-bezier(.22,1,.36,1) both .1s;">Wie entstand die Gobi-Wüste?</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+        <!-- Left column -->
+        <div style="display:flex;flex-direction:column;gap:.85rem;">
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(212,169,106,.22);border-radius:13px;padding:1.1rem 1.3rem;animation:mapSlide .65s cubic-bezier(.22,1,.36,1) both .15s;">
+            <div style="font-size:1.4rem;margin-bottom:.35rem;">🏔</div>
+            <h4 style="font-family:'Playfair Display',serif;color:var(--gold);font-size:.93rem;margin-bottom:.3rem;">Der Himalaya als Ursache</h4>
+            <p style="font-size:.79rem;color:var(--dim);line-height:1.55;">Vor etwa 50 Millionen Jahren kollidierte die Indische Platte mit der Eurasischen. Dabei faltete sich der Himalaya auf. Diese gigantische Gebirgsmauer blockiert seitdem die feuchten Monsunwinde aus dem Indischen Ozean — die Gobi trocknet aus.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(107,142,176,.28);border-radius:13px;padding:1.1rem 1.3rem;animation:mapSlide .65s cubic-bezier(.22,1,.36,1) both .27s;">
+            <div style="font-size:1.4rem;margin-bottom:.35rem;">🌊</div>
+            <h4 style="font-family:'Playfair Display',serif;color:#6B8EB0;font-size:.93rem;margin-bottom:.3rem;">Früher ein Meer</h4>
+            <p style="font-size:.79rem;color:var(--dim);line-height:1.55;">Noch früher, vor rund 100 Millionen Jahren, lag über weiten Teilen Zentralasiens das flache Tethys-Meer. Als sich die Kontinente verschoben, zog sich das Meer zurück und hinterließ trockenes, abgeschlossenes Inland.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(100,200,150,.22);border-radius:13px;padding:1.1rem 1.3rem;animation:mapSlide .65s cubic-bezier(.22,1,.36,1) both .39s;">
+            <div style="font-size:1.4rem;margin-bottom:.35rem;">🌬</div>
+            <h4 style="font-family:'Playfair Display',serif;color:#60C890;font-size:.93rem;margin-bottom:.3rem;">Kontinentales Klima</h4>
+            <p style="font-size:.79rem;color:var(--dim);line-height:1.55;">Die Gobi liegt tief im Inneren des Kontinents, weit weg von allen Ozeanen. Feuchte Meeresluft erreicht sie kaum noch. Dieses sogenannte kontinentale Klima verstärkt die Trockenheit und die extremen Temperaturschwankungen.</p>
+          </div>
+        </div>
+        <!-- Right column -->
+        <div style="display:flex;flex-direction:column;gap:.85rem;">
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(230,140,100,.28);border-radius:13px;padding:1.1rem 1.3rem;animation:textSlide .65s cubic-bezier(.22,1,.36,1) both .18s;">
+            <div style="font-size:1.4rem;margin-bottom:.35rem;">⏳</div>
+            <h4 style="font-family:'Playfair Display',serif;color:#E8A070;font-size:.93rem;margin-bottom:.3rem;">Zeitstrahl der Entstehung</h4>
+            <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.3rem;">
+              <div style="display:flex;gap:.7rem;align-items:flex-start;">
+                <div style="min-width:70px;font-family:'Playfair Display',serif;font-size:.72rem;color:rgba(232,200,122,.7);flex-shrink:0;">vor 100 Mio.</div>
+                <div style="font-size:.74rem;color:var(--dim);">Tethys-Meer bedeckt Zentralasien</div>
+              </div>
+              <div style="height:1px;background:rgba(232,200,122,.1);"></div>
+              <div style="display:flex;gap:.7rem;align-items:flex-start;">
+                <div style="min-width:70px;font-family:'Playfair Display',serif;font-size:.72rem;color:rgba(232,200,122,.7);flex-shrink:0;">vor 50 Mio.</div>
+                <div style="font-size:.74rem;color:var(--dim);">Himalaya faltet sich, Regenschatten entsteht</div>
+              </div>
+              <div style="height:1px;background:rgba(232,200,122,.1);"></div>
+              <div style="display:flex;gap:.7rem;align-items:flex-start;">
+                <div style="min-width:70px;font-family:'Playfair Display',serif;font-size:.72rem;color:rgba(232,200,122,.7);flex-shrink:0;">vor 3 Mio.</div>
+                <div style="font-size:.74rem;color:var(--dim);">Eiszeiten verstärken Austrocknung und Sandablagerung</div>
+              </div>
+              <div style="height:1px;background:rgba(232,200,122,.1);"></div>
+              <div style="display:flex;gap:.7rem;align-items:flex-start;">
+                <div style="min-width:70px;font-family:'Playfair Display',serif;font-size:.72rem;color:rgba(232,200,122,.7);flex-shrink:0;">Heute</div>
+                <div style="font-size:.74rem;color:var(--dim);">Wüste wächst weiter durch Klimawandel und Überweidung</div>
+              </div>
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(180,140,230,.25);border-radius:13px;padding:1.1rem 1.3rem;animation:textSlide .65s cubic-bezier(.22,1,.36,1) both .32s;">
+            <div style="font-size:1.4rem;margin-bottom:.35rem;">🧪</div>
+            <h4 style="font-family:'Playfair Display',serif;color:#B48CE6;font-size:.93rem;margin-bottom:.3rem;">Fossile Beweise</h4>
+            <p style="font-size:.79rem;color:var(--dim);line-height:1.55;">Paläontologen haben in der Gobi über 80 Dinosaurierarten gefunden — darunter das berühmte Velociraptor-Nest mit Eiern. Das beweist: Vor Millionen Jahren war die Region deutlich grüner und feuchter als heute.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(232,200,122,.2);border-radius:13px;padding:.85rem 1.1rem;animation:textSlide .65s cubic-bezier(.22,1,.36,1) both .46s;">
+            <p style="font-size:.76rem;color:var(--dim);line-height:1.6;font-style:italic;border-left:2px solid rgba(232,200,122,.3);padding-left:.75rem;">Die Gobi entstand nicht über Nacht. Es war ein Prozess von Jahrmillionen — aus Meer wurde Steppe, aus Steppe wurde Wüste. Der Mensch beschleunigt diesen Prozess heute enorm.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  
+<!-- S7 FAKTEN -->
+<div class="slide" id="s7">
+  <div class="center">
+    <div class="s7-wrap">
+      <p class="lbl au">Die Gobi in Zahlen</p>
+      <h2 class="h2 au d1" style="margin-top:.3rem;">Schnelle Fakten</h2>
+      <div class="fgrid">
+        <div class="fbox as d2"><div class="big">1,3 Mio.</div><div class="desc">km² Fläche. Das ist ungefähr fünfmal so groß wie Deutschland.</div></div>
+        <div class="fbox as d3"><div class="big">85°</div><div class="desc">Grad Unterschied zwischen dem kältesten Winter und dem heißesten Sommer.</div></div>
+        <div class="fbox as d4"><div class="big">ca. 5%</div><div class="desc">der Fläche sind Sanddünen. Der Rest ist Fels, Kies und Geröll.</div></div>
+        <div class="fbox as d5"><div class="big">40</div><div class="desc">Gobi-Bären leben noch auf der Welt. Die seltenste Bärenart überhaupt.</div></div>
+        <div class="fbox as d6"><div class="big">1.500 m</div><div class="desc">Die Gobi liegt durchschnittlich 1.500 Meter über dem Meeresspiegel.</div></div>
+        <div class="fbox as d7"><div class="big">3.600</div><div class="desc">km² wächst die Wüste jedes Jahr. Die Desertifikation schreitet schnell voran.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-MENSCH (Menschlicher Körper) -->
+<div class="slide" id="s-mensch">
+  <div class="center">
+    <div class="mensch-wrap">
+      <div class="mensch-left">
+        <p class="lbl" style="margin-bottom:.4rem;">Überlebensgrenzen</p>
+        <h2 class="h2" style="margin-bottom:.9rem; color:#E8A0A0;">Was passiert mit<br>dem menschlichen Körper?</h2>
+        <div class="mcard hot mc1">
+          <div class="mval">+45°C</div>
+          <div><h4>Hitzestress und Dehydration</h4><p>Bei extremer Hitze verliert der Körper bis zu 1,5 Liter Schweiß pro Stunde. Ohne Wasserversorgung drohen Hitzschlag, Bewusstlosigkeit und Organversagen schon nach wenigen Stunden in der Sonne.</p></div>
+        </div>
+        <div class="mcard cold mc2">
+          <div class="mval">-40°C</div>
+          <div><h4>Unterkühlung und Erfrierungen</h4><p>Frostbeulen entstehen innerhalb von Minuten. Unter -30°C sinkt die Körperkerntemperatur schnell unter den kritischen Wert von 35°C und das Herz kann aufhören zu schlagen.</p></div>
+        </div>
+        <div class="mcard warn mc3">
+          <div class="mval">UV</div>
+          <div><h4>Starke UV-Strahlung</h4><p>Das Hochplateau liegt 1.500 m über dem Meeresspiegel. Dort ist die UV-Strahlung deutlich intensiver als im Flachland, was zu schnellem Sonnenbrand und Augenschäden führt.</p></div>
+        </div>
+        <div class="mcard tip mc4">
+          <div class="mval">💡</div>
+          <div><h4>Wie Nomaden überleben</h4><p>Die Bewohner der Gobi tragen mehrschichtige Kleidung, trinken Kamelmilch als Wasserquelle und bauen ihre Jurten so, dass sie im Winter Wärme speichern und im Sommer Hitze abhalten.</p></div>
+        </div>
+      </div>
+        <div class="imgbox" style="aspect-ratio:4/3;">
+          <img src="https://www.selenatravel.com/upload/media/default/0001/02/thumb_1311_default_big.jpeg" alt="Gobi Wüste" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Gobi_Desert_Panorama.JPG/640px-Gobi_Desert_Panorama.JPG'">
+          <div class="cr">Wikimedia Commons CC BY-SA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S-BEWERTUNG -->
+<div class="slide" id="s-bewertung">
+  <div class="center">
+    <div class="bewertung-wrap">
+      <div class="bewertung-head"><p class="lbl">Reflexion</p><h2 class="h2" style="margin-top:.3rem;">Eigene Bewertung</h2></div>
+      <div class="bew-grid">
+        <div class="bcard pur"><h4>🌍 Bedeutung des Ökosystems</h4><p>Die Gobi ist weit mehr als eine leere Wüste. Sie reguliert das Klima Asiens, ist Heimat einzigartiger Arten und war seit Jahrtausenden Teil der Seidenstraße. Ihr Verlust wäre ein globaler Schaden.</p></div>
+        <div class="bcard teal"><h4>🔬 Was wir gelernt haben</h4><p>Leben passt sich an extremste Bedingungen an. Kamele, Saxaul-Bäume und Saiga-Antilopen zeigen, dass Evolution immer einen Weg findet. Die Konzepte Biotop, Biozönose und Nahrungsnetz wurden für uns wirklich greifbar.</p></div>
+        <div class="bcard gold"><h4>⚠️ Unsere Einschätzung</h4><p>Der Mensch ist der größte Störfaktor. Überweidung, Klimawandel und Ressourcenabbau zerstören das Gleichgewicht schneller als es sich erholen kann. Wir müssen handeln, bevor die Kipppunkte erreicht werden.</p></div>
+        <div class="bcard rose"><h4>💬 Persönliche Erkenntnisse</h4><p>Dieses Referat hat gezeigt, dass jedes Ökosystem ein Netzwerk ist. Verliert man einen Knoten, wackelt das ganze Netz. Die Gobi hat uns gelehrt, Wüsten nicht als leer zu betrachten. Sie sind voller Leben und stiller Zusammenhänge.</p><div class="bquote">Die Wüste erscheint leer, doch sie ist voller stiller Zusammenhänge.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S8 ENDE + QUELLEN -->
+<div class="slide" id="s8">
+  <canvas id="sc2"></canvas>
+  <svg class="dsvg" viewBox="0 0 1440 170" xmlns="http://www.w3.org/2000/svg">    <path d="M0,170 L0,110 Q180,45 380,103 Q560,158 740,83 Q920,8 1120,72 Q1280,126 1440,56 L1440,170Z" fill="#2A1A0A" opacity=".8"/>
+    <path d="M0,170 L0,148 Q220,102 460,140 Q660,170 880,130 Q1080,95 1300,140 L1440,152 L1440,170Z" fill="#1A0E06"/>
+  </svg>
+  <div class="end-inner">
+    <p class="lbl" style="margin-bottom:.5rem;">Biologie-Referat</p>
+    <h1 class="hero-title">Danke fürs<br><em>Zuhören!</em></h1>
+    <p class="hero-sub" style="margin-top:1rem;">Die Gobi-Wüste ist ein faszinierendes Ökosystem, das wir unbedingt schützen müssen.</p>
+    <div class="presenters">
+      <div class="pres-label">Präsentiert von</div>
+      <div class="pres-names">
+        <span class="pname">Aron</span><span class="pdot">·</span><span class="pname">Furkan</span><span class="pdot">·</span><span class="pname">Abdul</span><span class="pdot">
+      </div>
+    </div>
+    <div class="quellen-section">
+      <div class="quellen-title">Quellen</div>
+      <ul class="quellen-list">
+        <li>Wikipedia DE – Gobi (Wüste)</li><li>Wikimedia Commons – Bildmaterial</li>
+        <li>WWF Deutschland – Gobi-Ökosystem</li><li>Britannica.com – Gobi Desert</li>
+        <li>Nationalgeographic.de – Wüstenökosysteme</li><li>IUCN Red List – Schneeleopard, Saiga</li>
+        <li>bpb.de – Desertifikation und Klimawandel</li><li>Andere Informationen von Google</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="gobi-guy" style="
+    position:absolute;
+    bottom:38px;
+    right:7vw;
+    width:clamp(85px,9vw,120px);
+    z-index:10;
+    animation:guySlide 1.2s 2.8s cubic-bezier(.22,1,.36,1) both;
+  ">
+    <div id="gobi-bubble" style="
+      position:absolute;
+      bottom:calc(100% + 6px);
+      left:50%;
+      transform:translateX(-50%);
+      background:rgba(255,255,255,.96);
+      color:#1A0E06;
+      font-family:serif;
+      font-size:.72rem;
+      font-weight:600;
+      padding:.38rem .75rem;
+      border-radius:10px;
+      white-space:nowrap;
+      box-shadow:0 2px 12px rgba(0,0,0,.35);
+      animation:bubblePop .3s 4s ease both;
+      transform-origin:bottom center;
+    ">
+      meine delle ist größer als die gobi wüste
+      <div style="
+        position:absolute;
+        bottom:-5px;
+        left:50%;
+        transform:translateX(-50%);
+        width:10px;
+        height:6px;
+        background:rgba(255,255,255,.96);
+        clip-path:polygon(0 0,100% 0,50% 100%);
+      "></div>
+    </div>
+    <div style="
+      position:absolute;
+      bottom:0px;
+      left:50%;
+      transform:translateX(-50%);
+      width:60%;
+      height:8px;
+      background:radial-gradient(ellipse,rgba(0,0,0,.55) 0%,transparent 70%);
+      filter:blur(3px);
+    "></div>
+    <img src="https://nexucore.github.io/bobisai/assets/image-4.png"
+      style="
+        width:100%;
+        display:block;
+        filter:brightness(.75) sepia(.28) saturate(1.1) drop-shadow(0 4px 6px rgba(0,0,0,.7));
+      "
+    >
+  </div>
+</div>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" id="prev">←</button>
+  <div class="dots" id="dots"></div>
+  <span id="ctr">1/8</span>
+  <button class="nbtn" id="next">→</button>
+</div>
+
+<script>
+function initStars(id){var c=document.getElementById(id);if(!c)return;var ctx=c.getContext('2d'),stars=[];function resize(){c.width=c.parentElement.offsetWidth||window.innerWidth;c.height=c.parentElement.offsetHeight||window.innerHeight;}resize();window.addEventListener('resize',resize);for(var i=0;i<90;i++)stars.push({x:Math.random(),y:Math.random()*.68,r:Math.random()*1.3+.4,ph:Math.random()*6.28,sp:Math.random()*.018+.006,br:Math.random()*.6+.3});(function loop(t){ctx.clearRect(0,0,c.width,c.height);stars.forEach(function(s){var a=s.br*(.4+.6*Math.sin(s.ph+t*s.sp));ctx.beginPath();ctx.arc(s.x*c.width,s.y*c.height,s.r,0,6.28);ctx.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';ctx.fill();});requestAnimationFrame(loop);})(0);}
+initStars('sc1');initStars('sc2');
+
+var months=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],temps=[-24,-18,-4,10,18,24,28,26,16,4,-10,-20],tc=document.getElementById('tempChart');
+if(tc)months.forEach(function(m,i){var t=temps[i],pct=Math.round(Math.abs(t)/28*100);tc.innerHTML+='<div class="trow"><span class="tmon">'+m+'</span><div class="tbar-outer"><div class="tbar '+(t<0?'cold':'hot')+'" data-w="'+pct+'"></div></div><span class="tval">'+(t>0?'+':'')+t+'°</span></div>';});
+
+var slides=document.querySelectorAll('.slide'),dotWrap=document.getElementById('dots'),ctrEl=document.getElementById('ctr'),barEl=document.getElementById('bar'),prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next'),cur=0,tot=slides.length,busy=false;
+for(var i=0;i<tot;i++){(function(idx){var d=document.createElement('div');d.className='dot'+(idx===0?' on':'');d.addEventListener('click',function(){goTo(idx);});dotWrap.appendChild(d);})(i);}
+
+function ui(){var ds=dotWrap.querySelectorAll('.dot');ds.forEach(function(d,i){d.classList.toggle('on',i===cur);});ctrEl.textContent=(cur+1)+'/'+tot;barEl.style.width=((cur+1)/tot*100)+'%';prevBtn.disabled=cur===0;nextBtn.disabled=cur===tot-1;}
+
+function reanimate(slide){
+  slide.querySelectorAll('.au,.al,.ar,.as').forEach(function(el){var cls=[];['au','al','ar','as'].forEach(function(a){if(el.classList.contains(a)){cls.push(a);el.classList.remove(a);}});void el.offsetWidth;cls.forEach(function(a){el.classList.add(a);});});
+  // Force reflow on ID-specific animated elements
+  var toReset=slide.querySelectorAll('.kstep,.bgcard,.acard,.pcard,.fbox,.mcard,.mkcard,.cbadge,.tcard,.bcard,.frow,.kette-box,.right-col,.gcard,.hero-inner>*,.end-inner>*');
+  toReset.forEach(function(el){var anim=el.style.animation||getComputedStyle(el).animationName;if(anim&&anim!=='none'){el.style.animationName='none';void el.offsetWidth;el.style.animationName='';}});
+  if(slide.id==='s3'){var bars=slide.querySelectorAll('.tbar');bars.forEach(function(b){b.style.width='0';void b.offsetWidth;});setTimeout(function(){bars.forEach(function(b,i){setTimeout(function(){b.style.width=b.getAttribute('data-w')+'%';},i*55);});},180);}
+  if(slide.id==='s-nahrung'){var eb=slide.querySelectorAll('.ebar-fill');eb.forEach(function(b){b.style.width='0';void b.offsetWidth;});setTimeout(function(){eb.forEach(function(b,i){setTimeout(function(){b.style.width=b.getAttribute('data-w')+'%';},i*200);});},400);}
+}
+
+function goTo(idx){if(busy||idx===cur||idx<0||idx>=tot)return;busy=true;var from=slides[cur],to=slides[idx],dir=idx>cur?1:-1;var types=['dissolve','push','push','curtain','zoom','dissolve','push','curtain','zoom','dissolve','push','curtain','zoom','dissolve','curtain'];var type=types[Math.min(idx,types.length-1)];if(type==='dissolve')doDissolve(from,to);else if(type==='push')doPush(from,to,dir);else if(type==='curtain')doCurtain(from,to);else doZoom(from,to);cur=idx;ui();setTimeout(function(){busy=false;},800);}
+
+function doDissolve(f,t){f.style.cssText='transition:opacity .45s;opacity:0;';setTimeout(function(){f.classList.remove('active');f.style.cssText='';t.style.cssText='opacity:0;transition:opacity .45s;';t.classList.add('active');reanimate(t);requestAnimationFrame(function(){requestAnimationFrame(function(){t.style.opacity='1';});});setTimeout(function(){t.style.cssText='';},550);},460);}
+function doPush(f,t,dir){var dx=dir>0?'55%':'-55%';t.classList.add('active');t.style.cssText='transform:translateX('+dx+');opacity:0;';requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.cssText='transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s;transform:translateX('+(dir>0?'-28%':'28%')+');opacity:0;';t.style.cssText='transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s;transform:translateX(0);opacity:1;';reanimate(t);});});setTimeout(function(){f.classList.remove('active');f.style.cssText='';t.style.cssText='';},660);}
+function doCurtain(f,t){var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:150;background:linear-gradient(135deg,#1A0E06,#0E1830);transform:scaleX(0);transform-origin:left;transition:transform .38s cubic-bezier(.22,1,.36,1);';document.body.appendChild(ov);requestAnimationFrame(function(){requestAnimationFrame(function(){ov.style.transform='scaleX(1)';});});setTimeout(function(){f.classList.remove('active');t.classList.add('active');reanimate(t);ov.style.transformOrigin='right';ov.style.transform='scaleX(0)';setTimeout(function(){ov.remove();},450);},390);}
+function doZoom(f,t){f.style.cssText='transition:transform .42s,opacity .38s;transform:scale(.93);opacity:0;';setTimeout(function(){f.classList.remove('active');f.style.cssText='';t.style.cssText='transform:scale(1.05);opacity:0;';t.classList.add('active');reanimate(t);requestAnimationFrame(function(){requestAnimationFrame(function(){t.style.cssText='transition:transform .52s cubic-bezier(.22,1,.36,1),opacity .42s;transform:scale(1);opacity:1;';});});setTimeout(function(){t.style.cssText='';},620);},400);}
+
+prevBtn.addEventListener('click',function(){goTo(cur-1);});nextBtn.addEventListener('click',function(){goTo(cur+1);});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();goTo(cur+1);}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(cur-1);}});
+var tx=0;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener('touchend',function(e){var dx=tx-e.changedTouches[0].clientX;if(Math.abs(dx)>50)goTo(dx>0?cur+1:cur-1);});
+reanimate(slides[0]);ui();
+</script>
+</body>
+</html>
